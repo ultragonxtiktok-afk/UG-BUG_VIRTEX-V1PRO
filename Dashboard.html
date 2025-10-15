@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRAGON - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { color: #e0e0e0; background: linear-gradient(315deg, #1a1a2e, #16213e, #4e085f); background-size: 400% 400%; animation: animateGradient 15s ease infinite; min-height: 100vh; padding-bottom: 80px; }
+        @keyframes animateGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .header { display: flex; align-items: center; gap: 15px; padding: 20px; justify-content: flex-end; }
+        .header img { width: 40px; border-radius: 50%; border: 2px solid #0f3460; }
+        .header span { font-weight: bold; }
+        .profile-btn, .logout-btn { padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: box-shadow 0.3s; }
+        .profile-btn { background: #0f3460; color: #fff; }
+        .logout-btn { background: #e94560; color: #fff; }
+        main { padding: 20px; display: flex; justify-content: center; align-items: center; }
+        .page { display: none; width: 100%; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .content-box { background: rgba(22, 33, 62, 0.8); backdrop-filter: blur(10px); padding: 30px; border-radius: 15px; text-align: center; width: 100%; max-width: 450px; border: 1px solid #0f3460; margin: auto; }
+        .content-box h2 { margin-bottom: 20px; color: #e94560; }
+        .subscription-status { background: #1a1a2e; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: left; font-size: 0.9em; border: 1px solid #0f3460;}
+        .subscription-status p { margin-bottom: 8px; }
+        .subscription-status span { font-weight: bold; }
+        .status-active { color: #2ecc71; } .status-expired { color: #e74c3c; }
+        .renew-btn { width: 100%; padding: 10px; border: none; border-radius: 8px; background: #3498db; color: #fff; font-weight: bold; cursor: pointer; margin-top: 10px; transition: box-shadow 0.3s;}
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 5px; color: #a7a9be; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #0f3460; background: #1a1a2e; border-radius: 8px; color: #fff; font-size: 1em; transition: box-shadow 0.3s;}
+        .submit-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #16a085; color: #fff; font-size: 1.1em; font-weight: bold; cursor: pointer; margin-top: 10px; transition: box-shadow 0.3s;}
+        .submit-btn:disabled { background: #555; cursor: not-allowed; }
+        .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(15, 20, 40, 0.8); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #0f3460; }
+        .nav-item { cursor: pointer; text-align: center; color: #a7a9be; transition: color 0.3s, transform 0.2s; border-radius: 8px; }
+        .nav-item:active { transform: scale(0.95); }
+        .nav-item img { width: 28px; height: 28px; filter: grayscale(1); transition: filter 0.3s; }
+        .nav-item span { font-size: 0.75em; display: block; }
+        .nav-item.active { color: #e94560; }
+        .nav-item.active img { filter: grayscale(0); }
+        button:focus, .nav-item:focus, input:focus, select:focus { outline: none; }
+        button:focus-visible, .nav-item:focus-visible, input:focus-visible, .select-wrapper:has(select:focus-visible) { box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.5); }
+        .select-wrapper { position: relative; background-color: #1a1a2e; border: 1px solid #0f3460; border-radius: 8px; transition: box-shadow 0.3s; }
+        .select-wrapper::after { content: '▾'; font-size: 1.5em; color: #a7a9be; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+        .input-group select { -webkit-appearance: none; appearance: none; background-color: transparent; border: none; padding: 12px; margin: 0; width: 100%; cursor: pointer; color: #fff; font-size: 1em; }
+        #notification-container { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .notification { padding: 15px 20px; border-radius: 8px; color: #fff; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.3); opacity: 0; transform: translateX(100%); animation: slideIn 0.5s forwards; }
+        .notification.error { background: #e74c3c; } .notification.info { background: #3498db; } .notification.success { background: #2ecc71; }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } } @keyframes slideOut { to { opacity: 0; transform: translateX(100%); } }
+        .owner-controls { margin-top: 20px; border-top: 1px solid #0f3460; padding-top: 20px; }
+        .owner-controls h3 { margin-bottom: 15px; color: #a7a9be; }
+        .control-buttons { display: flex; gap: 10px; }
+        .control-buttons button { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .apk-on-btn { background-color: #2ecc71; color: white; }
+        .apk-off-btn { background-color: #e74c3c; color: white; }
+        .blocked-page { width: 100%; height: 100vh; display: flex; justify-content: center; align-items: center; text-align: center; flex-direction: column; }
+    </style>
+</head>
+<body>
+    <div id="app-wrapper">
+        <div id="notification-container"></div>
+        <div class="header">
+            <span id="username-display"></span>
+            <button class="profile-btn" id="profile-btn">Profil</button>
+            <button class="logout-btn" id="logout-btn">Logout</button>
+            <img src="logoug.png" alt="Logo">
+        </div>
+        <main>
+            <div id="home-page" class="page">
+                <div class="content-box">
+                    <video autoplay loop muted playsinline style="width: 100%; border-radius: 10px; margin-bottom: 20px;">
+                        <source src="Video_UGv1.mp4" type="video/mp4">
+                    </video>
+                    <h2>Selamat Datang di ULTRAGON V1 PRO</h2>
+                    <p style="color: #a7a9be;">Gunakan navigasi di bawah untuk mengakses fitur.</p>
+                </div>
+            </div>
+            <div id="sender-page" class="page">
+                <div class="content-box">
+                    <h2>WhatsApp Sender</h2>
+                    <form id="wa-form">
+                        <div class="input-group">
+                            <label for="wa-mode">Pilih Mode</label>
+                            <div class="select-wrapper">
+                                <select id="wa-mode" required><option value=".halo">Invisible Delay</option><option value=".sip">iOS Crash</option><option value=".arya">Andro Crash</option></select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="your-number">Nomor WhatsApp Anda</label>
+                            <input type="number" id="your-number" placeholder="Contoh: 62812xxxx" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="target-number">Nomor Target</label>
+                            <input type="number" id="target-number" placeholder="Masukkan nomor target..." required>
+                        </div>
+                        <button type="submit" class="submit-btn" id="submit-btn">Kirim Pesan</button>
+                    </form>
+                </div>
+            </div>
+            <div id="admin-page" class="page">
+                <div class="content-box">
+                    <h2>PANEL ADMIN: Buat Akun Baru</h2>
+                    <form id="create-account-form">
+                        <div class="input-group"><label for="new-username">Username Baru</label><input type="text" id="new-username" required></div>
+                        <div class="input-group"><label for="new-password">Password Baru</label><input type="text" id="new-password" required></div>
+                        <div class="input-group">
+                            <label for="new-role">Pilih Role</label>
+                            <div class="select-wrapper">
+                                <select id="new-role" required></select>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">Buat Akun</button>
+                    </form>
+                </div>
+            </div>
+            <div id="settings-page" class="page">
+                <div class="content-box">
+                    <h2>Pengaturan Akun</h2>
+                    <div class="subscription-status">
+                        <p>Username: <span id="profile-username" style="color: white;">-</span></p>
+                        <p>Role: <span id="profile-role" style="color: white;">-</span></p>
+                        <hr style="border-color: #0f3460; margin: 10px 0;">
+                        <p>Tanggal Beli: <span id="purchase-date">-</span></p>
+                        <p>Berakhir Pada: <span id="expiry-date">-</span></p>
+                        <p>Status Langganan: <span id="status-text">-</span></p>
+                        <p>Status Aplikasi: <span id="app-status-display">-</span></p>
+                        <button class="renew-btn" id="renew-btn">Perpanjang Langganan (30 Hari)</button>
+                    </div>
+                    <div class="owner-controls" id="owner-controls" style="display: none;">
+                        <h3>Kontrol Aplikasi Global</h3>
+                        <div class="control-buttons">
+                            <button class="apk-on-btn" id="apk-on-btn">APK ON</button>
+                            <button class="apk-off-btn" id="apk-off-btn">APK OFF</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <nav class="nav-bar">
+            <div class="nav-item" id="nav-home" onclick="showPage('home-page')"><img src="home.png" alt="Home"><span>Home</span></div>
+            <div class="nav-item" id="nav-sender" onclick="showPage('sender-page')"><img src="kumbang.png" alt="Sender"><span>Sender</span></div>
+            <div class="nav-item" id="nav-admin" onclick="showPage('admin-page')" style="display: none;"><img src="tambah.png" alt="Buat Akun"><span>Buat Akun</span></div>
+            <div class="nav-item" id="nav-settings" onclick="showPage('settings-page')"><img src="pengaturan.png" alt="Settings"><span>Settings</span></div>
+        </nav>
+    </div>
+
+    <script>
+        const appStatus = localStorage.getItem('appStatus') || 'ON';
+        const userRole = localStorage.getItem('role');
+
+        if (appStatus === 'OFF' && userRole !== 'Owner') {
+            document.body.innerHTML = `
+                <div class="blocked-page">
+                    <div class="content-box">
+                        <img src="logoug.png" alt="Logo" style="width: 100px; margin-bottom: 20px;">
+                        <h2>Aplikasi Sedang OFF</h2>
+                        <p style="color: #a7a9be;">Untuk sementara aplikasi dinonaktifkan oleh Owner.</p>
+                    </div>
+                </div>`;
+        } else {
+            const navItems = document.querySelectorAll('.nav-item');
+            const pages = document.querySelectorAll('.page');
+            function showPage(pageId) {
+                pages.forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+                navItems.forEach(item => item.classList.remove('active'));
+                const activeNavItem = document.getElementById(`nav-${pageId.split('-')[0]}`);
+                if (activeNavItem) activeNavItem.classList.add('active');
+            }
+
+            function showNotification(message, type = 'info') {
+                const container = document.getElementById('notification-container');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                container.appendChild(notification);
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.5s forwards';
+                    setTimeout(() => container.removeChild(notification), 500);
+                }, 3000);
+            }
+
+            const savedUsername = localStorage.getItem('username');
+            if (!localStorage.getItem('isLoggedIn') || !savedUsername || !userRole) {
+                window.location.href = 'login.html?error=unauthorized';
+            } else {
+                document.getElementById('username-display').textContent = `Hi, ${savedUsername}!`;
+            }
+
+            if (userRole === 'Owner' || userRole === 'Reseller') {
+                document.getElementById('nav-admin').style.display = 'block';
+            }
+            
+            if (userRole === 'Owner') {
+                document.getElementById('owner-controls').style.display = 'block';
+            }
+
+            const roleSelect = document.getElementById('new-role');
+            if (userRole === 'Owner') {
+                roleSelect.innerHTML = `<option value="Member">Member (30 Hari)</option><option value="VIP">VIP (1 Tahun)</option><option value="Reseller">Reseller (2 Tahun)</option>`;
+            } else if (userRole === 'Reseller') {
+                roleSelect.innerHTML = `<option value="Member">Member (30 Hari)</option><option value="VIP">VIP (1 Tahun)</option>`;
+            }
+
+            const profileUsernameElem = document.getElementById('profile-username');
+            const profileRoleElem = document.getElementById('profile-role');
+            const purchaseDateElem = document.getElementById('purchase-date');
+            const expiryDateElem = document.getElementById('expiry-date');
+            const statusTextElem = document.getElementById('status-text');
+            const renewBtn = document.getElementById('renew-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const appStatusDisplay = document.getElementById('app-status-display');
+
+            function formatDate(dateString) {
+                if (!dateString) return "-";
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('id-ID', options);
+            }
+
+            function updateSettingsPage() {
+                profileUsernameElem.textContent = savedUsername;
+                profileRoleElem.textContent = userRole;
+                const currentAppStatus = localStorage.getItem('appStatus') || 'ON';
+                appStatusDisplay.textContent = currentAppStatus;
+                appStatusDisplay.className = currentAppStatus === 'ON' ? 'status-active' : 'status-expired';
+                if (userRole === 'Owner') {
+                    purchaseDateElem.textContent = formatDate(new Date().toISOString());
+                    expiryDateElem.textContent = "∞ (Tak Terbatas)";
+                    statusTextElem.textContent = "Aktif";
+                    statusTextElem.className = 'status-active';
+                    renewBtn.style.display = 'none';
+                    submitBtn.disabled = false;
+                } else {
+                    renewBtn.style.display = 'block';
+                    const purchaseDateISO = localStorage.getItem(`purchaseDate_${savedUsername}`);
+                    const expiryDateISO = localStorage.getItem(`expiryDate_${savedUsername}`);
+                    purchaseDateElem.textContent = formatDate(purchaseDateISO);
+                    expiryDateElem.textContent = formatDate(expiryDateISO);
+                    if (!expiryDateISO || new Date() > new Date(expiryDateISO)) {
+                        statusTextElem.textContent = "Off";
+                        statusTextElem.className = 'status-expired';
+                        submitBtn.disabled = true;
+                    } else {
+                        statusTextElem.textContent = "Aktif";
+                        statusTextElem.className = 'status-active';
+                        submitBtn.disabled = false;
+                    }
+                }
+            }
+
+            document.getElementById('profile-btn').addEventListener('click', () => showNotification(`Username: ${savedUsername}\nRole: ${userRole}`, 'info'));
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('username');
+                localStorage.removeItem('role');
+                showNotification('Anda telah logout.', 'info');
+                setTimeout(() => window.location.href = 'login.html', 1000);
+            });
+            renewBtn.addEventListener('click', () => {
+                if (userRole !== 'Owner') {
+                    const newExpiry = new Date();
+                    newExpiry.setDate(newExpiry.getDate() + 30);
+                    localStorage.setItem(`expiryDate_${savedUsername}`, newExpiry.toISOString());
+                    showNotification("Langganan berhasil diperpanjang!", 'success');
+                    updateSettingsPage();
+                }
+            });
+            document.getElementById('create-account-form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const newUsername = document.getElementById('new-username').value;
+                const newPassword = document.getElementById('new-password').value;
+                const newRole = document.getElementById('new-role').value;
+                const accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+                if (accounts.some(acc => acc.username === newUsername)) {
+                    showNotification(`Username "${newUsername}" sudah digunakan!`, 'error'); return;
+                }
+                const now = new Date(); const expiry = new Date();
+                if (newRole === 'Member') { expiry.setDate(now.getDate() + 30); }
+                else if (newRole === 'VIP') { expiry.setFullYear(now.getFullYear() + 1); }
+                else if (newRole === 'Reseller') { expiry.setFullYear(now.getFullYear() + 2); }
+                accounts.push({ username: newUsername, password: newPassword, role: newRole });
+                localStorage.setItem('accounts', JSON.stringify(accounts));
+                localStorage.setItem(`purchaseDate_${newUsername}`, now.toISOString());
+                localStorage.setItem(`expiryDate_${newUsername}`, expiry.toISOString());
+                showNotification(`Akun ${newRole} "${newUsername}" berhasil dibuat!`, 'success');
+                event.target.reset();
+            });
+            document.getElementById('wa-form').addEventListener('submit', (event) => {
+                event.preventDefault();
+                const selectedModePrefix = document.getElementById('wa-mode').value;
+                const yourNumber = document.getElementById('your-number').value;
+                const targetNumber = document.getElementById('target-number').value;
+                const messagePayload = `${selectedModePrefix} ${targetNumber}`;
+                const encodedMessage = encodeURIComponent(messagePayload);
+                const waLink = `https://wa.me/${yourNumber}?text=${encodedMessage}`;
+                window.open(waLink, '_blank');
+            });
+            document.getElementById('apk-on-btn')?.addEventListener('click', () => {
+                localStorage.setItem('appStatus', 'ON');
+                updateSettingsPage();
+                showNotification('Aplikasi berhasil diaktifkan (ON).', 'success');
+            });
+            document.getElementById('apk-off-btn')?.addEventListener('click', () => {
+                localStorage.setItem('appStatus', 'OFF');
+                updateSettingsPage();
+                showNotification('Aplikasi telah dinonaktifkan (OFF).', 'error');
+            });
+
+            showPage('home-page');
+            updateSettingsPage();
+        }
+    </script>
+</body>
+</html>
